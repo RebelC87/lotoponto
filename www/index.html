@@ -1,0 +1,3246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#209869" id="metaThemeColor" />
+  <title>LotoPonto</title>
+  <script src="historico.js"></script>
+  <style>
+    :root {
+      --bg-page: #f2f4f7;
+      --bg-card: #ffffff;
+      --bg-sub: #f0f2f5;
+      --bg-nav: rgba(255, 255, 255, 0.96);
+      --text-primary: #1c1e21;
+      --text-secondary: #65676b;
+      --border-subtle: #dcdfe4;
+      --accent: #209869;
+      --accent-dark: #177852;
+      --accent-soft: #e6f5ef;
+      --warn-bg: #fff8e1;
+      --warn-border: #f9ab00;
+      --warn-text: #b06000;
+      --danger: #d93025;
+      --danger-soft: #fce8e6;
+      --toggle-off: #c8cad1;
+      --radius-card: 22px;
+      --radius-pill: 999px;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    }
+
+    body.dark {
+      --bg-page: #000000;
+      --bg-card: #161619;
+      --bg-sub: #222227;
+      --bg-nav: rgba(22, 22, 25, 0.96);
+      --text-primary: #f5f6f7;
+      --text-secondary: #9a9da3;
+      --border-subtle: #2e2e36;
+      --warn-bg: #2c220a;
+      --warn-border: #fbbc04;
+      --warn-text: #fdd663;
+      --danger: #f28b82;
+      --danger-soft: #3c1e1e;
+      --toggle-off: #484852;
+    }
+
+    body.quina {
+      --accent: #260085;
+      --accent-dark: #190059;
+      --accent-soft: #eee9fa;
+    }
+
+    body.dark.quina {
+      --accent: #6c3ce9;
+      --accent-dark: #4f25bd;
+      --accent-soft: #241942;
+    }
+
+    /* Tema Neutro para as abas independentes (Salvos e Bolao / R$) */
+    body.global-tab {
+      --accent: #1e293b;
+      --accent-dark: #0f172a;
+      --accent-soft: #e2e8f0;
+    }
+
+    body.dark.global-tab {
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --accent-soft: #162a3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      transition: background 0.2s ease, color 0.2s ease;
+      padding-bottom: 92px;
+    }
+
+    .caixa-topbar {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 14px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+      transition: background 0.25s ease;
+    }
+
+    body.dark.global-tab .caixa-topbar {
+      background: #182232;
+    }
+
+    .topbar-inner {
+      max-width: 620px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 36px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-title span {
+      font-size: 11px;
+      opacity: 0.92;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switcher {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      display: inline-flex;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+    }
+
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .app-shell {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 14px 14px 10px;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      padding: 4px 10px 7px;
+    }
+
+    .last-draw-card {
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 11px 15px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .last-draw-info strong {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .last-draw-info span {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+    }
+
+    .sync-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-sub);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .dezenas-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .dezenas-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dezenas-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--accent);
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 14px;
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 34px 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .dezenas-cost-preview {
+      text-align: right;
+      font-size: 12px;
+    }
+
+    .dezenas-cost-preview strong {
+      display: block;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .dezenas-cost-preview small {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .cta-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .btn-caixa-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 15px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .btn-caixa-primary:active {
+      transform: scale(0.98);
+    }
+
+    .active-rules-pill {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .active-rules-pill strong {
+      color: var(--accent);
+    }
+
+    .active-rules-pill.dirty {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .filter-dirty-banner {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .filter-dirty-banner.visible {
+      display: block;
+    }
+
+    .filter-dirty-banner h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--warn-text);
+      margin-bottom: 4px;
+    }
+
+    .filter-dirty-banner p {
+      font-size: 12px;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .btn-apply-redraw {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .games-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 4px 7px;
+      flex-wrap: wrap;
+    }
+
+    .games-header-bar .section-label {
+      padding: 0;
+    }
+
+    .games-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .save-session-btn {
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .discard-btn {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .game-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .game-row:last-child {
+      border-bottom: none;
+    }
+
+    .game-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .game-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .game-idx {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .balls-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .ball {
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .ball.small-ball {
+      width: 26px;
+      height: 26px;
+      font-size: 11px;
+    }
+
+    .ball.hit-ball {
+      background: #f59e0b !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #f59e0b;
+    }
+
+    .game-stats {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Cards Compactos e Expansíveis na Aba Salvos com cores próprias de cada loteria */
+    .saved-card {
+      --card-accent: #209869;
+      --card-soft: #e6f5ef;
+      --card-badge-text: #209869;
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 15px 17px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border-left: 5px solid var(--card-accent);
+      transition: opacity 0.2s ease;
+    }
+
+    body.dark .saved-card {
+      --card-accent: #25b87e;
+      --card-soft: #133528;
+      --card-badge-text: #34d399;
+    }
+
+    .saved-card.quina-card {
+      --card-accent: #260085;
+      --card-soft: #eee9fa;
+      --card-badge-text: #260085;
+    }
+
+    body.dark .saved-card.quina-card {
+      --card-accent: #6c3ce9;
+      --card-soft: #241942;
+      --card-badge-text: #a78bfa;
+    }
+
+    .saved-card .ball {
+      background: var(--card-accent);
+      color: #ffffff;
+    }
+
+    .saved-card .oneui-switch input:checked + .slider-track {
+      background-color: var(--card-accent);
+    }
+
+    .saved-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .saved-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--card-soft);
+      color: var(--card-badge-text);
+      margin-bottom: 4px;
+    }
+
+    .saved-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .saved-title-row h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .icon-mini-btn.del {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .saved-meta-line {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .saved-bolao-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--bg-sub);
+      border-radius: 14px;
+    }
+
+    .saved-bolao-toggle-row span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .saved-bolao-toggle-row small {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .saved-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .saved-pill-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-sub);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .saved-pill-btn.primary {
+      background: var(--card-soft);
+      border-color: transparent;
+      color: var(--card-badge-text);
+    }
+
+    .saved-expand-body {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      animation: fadeIn 0.16s ease;
+    }
+
+    .saved-expand-body.open {
+      display: block;
+    }
+
+    .checker-box {
+      background: var(--bg-sub);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .checker-box.open {
+      display: block;
+    }
+
+    .checker-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .checker-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .checker-input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .saved-game-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+
+    .saved-game-line:last-child {
+      border-bottom: none;
+    }
+
+    /* Volante Estilo Caixa 6 Colunas + Switch Segmentado de Modo */
+    .volante-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill-badge {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+    }
+
+    .volante-mode-switch {
+      background: var(--bg-sub);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .volante-switch-opt {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .volante-switch-opt.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .volante-instruction {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .volante-instruction span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .caixa-volante-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px 8px;
+      justify-items: center;
+      padding: 4px 2px 10px;
+    }
+
+    .caixa-ball {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #aeb4be;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    body.dark .caixa-ball {
+      border-color: #464852;
+    }
+
+    .caixa-ball.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      transform: scale(1.04);
+    }
+
+    .volante-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .step-btn {
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .step-center {
+      text-align: center;
+    }
+
+    .step-center strong {
+      display: block;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .step-center small {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .volante-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      min-height: 24px;
+    }
+
+    .volante-actions-bar span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .mini-toggle-all {
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .mini-games-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .mini-game-btn {
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mini-game-btn.current-ring {
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mini-game-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Aba Resumo & Bolão Independente */
+    .summary-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-sub);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .stat-box strong {
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .input-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .input-row:last-child {
+      border-bottom: none;
+    }
+
+    .input-row label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .input-row span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .num-input {
+      width: 100px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-sub);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .included-batch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .included-batch-item:last-child {
+      border-bottom: none;
+    }
+
+    .lot-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: #209869;
+    }
+
+    .lot-dot.quina {
+      background: #260085;
+    }
+
+    body.dark .lot-dot.quina {
+      background: #7c4dff;
+    }
+
+    .disclaimer-box {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.4;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    /* Filtros e Switches */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+    }
+
+    .setting-row:not(:last-child) {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .setting-info h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .setting-info p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .oneui-switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .oneui-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-track {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--toggle-off);
+      border-radius: var(--radius-pill);
+      transition: background-color 0.25s ease;
+    }
+
+    .slider-track::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      top: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .oneui-switch input:checked + .slider-track {
+      background-color: var(--accent);
+    }
+
+    .oneui-switch input:checked + .slider-track::before {
+      transform: translateX(22px);
+    }
+
+    .module-body {
+      padding-top: 12px;
+      margin-top: 4px;
+      transition: opacity 0.2s ease;
+    }
+
+    .module-body.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .chart-wrapper {
+      background: var(--bg-sub);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .chart-meta strong {
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    svg.hist-svg {
+      width: 100%;
+      height: 105px;
+      display: block;
+    }
+
+    .range-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .range-box {
+      background: var(--bg-sub);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .fine-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fine-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .fine-btn:active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .fine-val {
+      min-width: 32px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .parity-chip {
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .parity-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .ai-btn {
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .status-toast {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 4px 0 0;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: center;
+      z-index: 90;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 600px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 2px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-badge {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 26px;
+      padding: 22px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-sheet h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-sheet p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .modal-text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-sub);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .modal-text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-btn.cancel {
+      background: var(--bg-sub);
+      color: var(--text-primary);
+    }
+
+    .modal-btn.confirm {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .modal-btn.danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header class="caixa-topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <h1>LotoPonto</h1>
+        <span id="subTitle">mega-sena • estatística</span>
+      </div>
+      <div class="topbar-controls">
+        <div class="mode-switcher" id="lotteryModeSwitcher">
+          <button class="mode-btn active" id="tabMega" onclick="setMode('mega')">Mega-Sena</button>
+          <button class="mode-btn" id="tabQuina" onclick="setMode('quina')">Quina</button>
+        </div>
+        <button class="theme-btn" onclick="toggleDarkMode()" title="Alternar Modo Escuro">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- ABA 1: JOGOS GERADOS -->
+    <section class="tab-view active" id="view-jogos">
+      <div class="last-draw-card">
+        <div class="last-draw-info">
+          <strong id="lastDrawLine1">Último: Carregando...</strong>
+          <span id="lastDrawLine2">→ [-- - -- - -- - -- - -- - --]</span>
+        </div>
+        <button class="sync-icon-btn" onclick="reloadHistoryData()" title="Atualizar histórico">↻</button>
+      </div>
+
+      <div class="dezenas-bar">
+        <div class="dezenas-select-wrap">
+          <select class="dezenas-select" id="selPickCount" onchange="onPickCountChange()"></select>
+          <span style="font-size: 12px; color: var(--text-secondary); font-weight: 600;">por volante</span>
+        </div>
+        <div class="dezenas-cost-preview">
+          <strong id="unitCostLabel">R$ 6,00 / volante</strong>
+          <small id="combCountLabel">1 aposta simples</small>
+        </div>
+      </div>
+
+      <div class="cta-bar">
+        <button class="btn-caixa-primary" id="btnDrawPrimary" onclick="requestDraw()">SORTEAR MEGA-SENA</button>
+      </div>
+
+      <div class="active-rules-pill" id="rulesPill" onclick="switchTab('filtros')">
+        <span id="rulesSummaryText">Fechamento 100% • Soma 140–225</span>
+        <strong id="rulesPillAction">Ajustar ▸</strong>
+      </div>
+
+      <div class="games-header-bar">
+        <div class="section-label" id="gamesSectionLabel">Jogos Gerados • Mega-Sena</div>
+        <div class="games-header-actions" id="gamesHeaderActions" style="display: none;">
+          <button class="save-session-btn" onclick="openSaveModal()">★ Salvar Jogos</button>
+          <button class="discard-btn" onclick="requestDiscard()">Descartar</button>
+        </div>
+      </div>
+
+      <div class="card" id="gamesCard"></div>
+      <div class="status-toast" id="statusToast">Entropia criptográfica + histórico de concursos ativos</div>
+    </section>
+
+    <!-- ABA 2: VOLANTE -->
+    <section class="tab-view" id="view-volante">
+      <div class="card">
+        <div class="volante-top-bar">
+          <span class="pill-badge" id="volantePickBadge">6 números</span>
+
+          <div class="volante-mode-switch" role="tablist">
+            <button class="volante-switch-opt active" id="optSingleMode" onclick="setVolanteDisplayMode(false)">
+              1 Jogo por vez
+            </button>
+            <button class="volante-switch-opt" id="optMultiMode" onclick="setVolanteDisplayMode(true)">
+              Jogos Selecionados
+            </button>
+          </div>
+        </div>
+
+        <div class="volante-instruction">
+          <div>Selecione os números:</div>
+          <span id="volanteCounter">Nenhum jogo selecionado</span>
+        </div>
+
+        <div class="caixa-volante-grid" id="volanteGrid"></div>
+
+        <div class="volante-stepper">
+          <button class="step-btn" id="btnPrevGame" onclick="stepVolanteGame(-1)">◀ Anterior</button>
+          <div class="step-center">
+            <strong id="stepperTitle">Jogo 01</strong>
+            <small id="stepperStats">Toque em um jogo abaixo</small>
+          </div>
+          <button class="step-btn" id="btnNextGame" onclick="stepVolanteGame(1)">Próximo ▶</button>
+        </div>
+
+        <div class="volante-actions-bar" id="volanteActionsBar" style="display: none;">
+          <span>Jogos da sessão</span>
+          <button class="mini-toggle-all" id="btnVolanteToggleAll" style="display: none;" onclick="toggleAllVolanteSelection()">Marcar Todos</button>
+        </div>
+
+        <div class="mini-games-grid" id="volanteGamesGrid"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: FILTROS -->
+    <section class="tab-view" id="view-filtros">
+      <div class="filter-dirty-banner" id="filterDirtyBanner">
+        <h4>⚠ Filtros atualizados</h4>
+        <p>
+          Para aplicar os novos parâmetros, os números antigos precisam ser descartados e um novo sorteio realizado.
+        </p>
+        <button class="btn-apply-redraw" onclick="applyDirtyFiltersAndRedraw()">
+          Descartar Antigos e Sortear Novos
+        </button>
+      </div>
+
+      <div class="section-label">Módulos de Filtragem (Base 6 ou 5 Dezenas)</div>
+      <div class="card">
+        <div class="setting-row">
+          <div class="setting-info">
+            <h3>Fechamento Exclusivo 100%</h3>
+            <p id="descFechamento">Cobre todas as 60 dezenas em 10 jogos simples</p>
+          </div>
+          <label class="oneui-switch">
+            <input type="checkbox" id="swClosure" checked onchange="saveCurrentFilters(); toggleModuleState();" />
+            <span class="slider-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row" id="rowQty" style="display: none;">
+          <div class="setting-info">
+            <h3>Quantidade de Volantes</h3>
+            <p>Volantes independentes otimizados pelos filtros</p>
+          </div>
+          <input type="number" id="numGames" value="10" min="1" max="30" oninput="onQtyInput()" onchange="onQtyInput()"
+            style="width: 72px; padding: 8px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-sub); color: var(--text-primary); font-weight: 700; text-align: center;" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h3>Apenas Combinações Inéditas</h3>
+            <p>Bloqueia jogos simples já sorteados no histórico</p>
+          </div>
+          <label class="oneui-switch">
+            <input type="checkbox" id="swUnique" checked onchange="saveCurrentFilters()" />
+            <span class="slider-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h3>Moldura, Primos & Último Concurso</h3>
+            <p>Filtra bordas do volante, excesso de primos e repetidas</p>
+          </div>
+          <label class="oneui-switch">
+            <input type="checkbox" id="swStructure" checked onchange="saveCurrentFilters()" />
+            <span class="slider-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-label">Curva Normal da Soma</div>
+      <div class="card">
+        <div class="setting-row" style="padding-top: 0;">
+          <div class="setting-info">
+            <h3>Filtro de Soma das Dezenas</h3>
+            <p id="sumAvgLabel">Média histórica: 183</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="ai-btn" onclick="resetSuggestedSum()">✦ Sugestão IA</button>
+            <label class="oneui-switch">
+              <input type="checkbox" id="swSum" checked onchange="saveCurrentFilters(); toggleModuleState();" />
+              <span class="slider-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="module-body" id="sumModuleBody">
+          <div class="chart-wrapper">
+            <div class="chart-meta">
+              <span>Distribuição Histórica</span>
+              <strong id="coveragePct">Cobertura: --%</strong>
+            </div>
+            <svg id="sumChart" class="hist-svg" viewBox="0 0 360 105"></svg>
+          </div>
+
+          <div class="range-group">
+            <div class="range-box">
+              <div class="range-header">
+                <span>Mínima</span>
+                <div class="fine-stepper">
+                  <button class="fine-btn" onclick="nudgeSum('min', -1)" title="Diminuir 1">−</button>
+                  <span class="fine-val" id="lblMinSum">140</span>
+                  <button class="fine-btn" onclick="nudgeSum('min', 1)" title="Aumentar 1">+</button>
+                </div>
+              </div>
+              <input type="range" id="rngMinSum" min="40" max="330" value="140" oninput="onSliderChange()" />
+            </div>
+
+            <div class="range-box">
+              <div class="range-header">
+                <span>Máxima</span>
+                <div class="fine-stepper">
+                  <button class="fine-btn" onclick="nudgeSum('max', -1)" title="Diminuir 1">−</button>
+                  <span class="fine-val" id="lblMaxSum">225</span>
+                  <button class="fine-btn" onclick="nudgeSum('max', 1)" title="Aumentar 1">+</button>
+                </div>
+              </div>
+              <input type="range" id="rngMaxSum" min="40" max="330" value="225" oninput="onSliderChange()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Equilíbrio Pares / Ímpares</div>
+      <div class="card">
+        <div class="setting-row" style="padding-top: 0;">
+          <div class="setting-info">
+            <h3>Filtro de Paridade</h3>
+            <p>Percentuais calculados sobre o histórico de concursos</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="ai-btn" onclick="resetSuggestedParity()">✦ Sugestão IA</button>
+            <label class="oneui-switch">
+              <input type="checkbox" id="swParity" checked onchange="saveCurrentFilters(); toggleModuleState();" />
+              <span class="slider-track"></span>
+            </label>
+          </div>
+        </div>
+        <div class="module-body" id="parityModuleBody">
+          <div class="chip-row" id="parityChips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: JOGOS SALVOS -->
+    <section class="tab-view" id="view-salvos">
+      <div class="section-label">Meus Jogos & Bolões Salvos</div>
+      <div id="savedListContainer"></div>
+    </section>
+
+    <!-- ABA 5: BOLÃO / R$ -->
+    <section class="tab-view" id="view-bolao">
+      <div class="section-label">Resumo Financeiro do Bolão</div>
+      <div class="card">
+        <div class="summary-hero">
+          <div class="stat-box">
+            <small>Total dos Pacotes Selecionados</small>
+            <strong id="bolaoTotalCost">R$ 0,00</strong>
+          </div>
+          <div class="stat-box">
+            <small>Valor por Cota</small>
+            <strong id="bolaoCostPerShare">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <label>
+            Aposta simples Mega-Sena (R$)
+            <span>Valor unitário de 6 dezenas</span>
+          </label>
+          <input type="number" step="0.50" min="1" class="num-input" id="inpPriceMega" value="6.00" oninput="updateGlobalBolaoSummary()" />
+        </div>
+
+        <div class="input-row">
+          <label>
+            Aposta simples Quina (R$)
+            <span>Valor unitário de 5 dezenas</span>
+          </label>
+          <input type="number" step="0.50" min="1" class="num-input" id="inpPriceQuina" value="3.00" oninput="updateGlobalBolaoSummary()" />
+        </div>
+
+        <div class="input-row">
+          <label>
+            Quantidade de Cotas do Bolão
+            <span>Use 1 para aposta individual</span>
+          </label>
+          <input type="number" min="1" max="100" class="num-input" id="inpShares" value="1" oninput="updateGlobalBolaoSummary()" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h3>Simular Tarifa Bolão Oficial (+35%)</h3>
+            <p>Taxa cobrada quando registrado como bolão na lotérica</p>
+          </div>
+          <label class="oneui-switch">
+            <input type="checkbox" id="swOfficialFee" onchange="updateGlobalBolaoSummary()" />
+            <span class="slider-track"></span>
+          </label>
+        </div>
+
+        <div class="disclaimer-box">
+          O cálculo abaixo soma apenas os pacotes marcados com <strong>"Somar no Bolão / R$"</strong> na aba <strong>Salvos</strong>. Simulador informativo — o LotoPonto não realiza apostas.
+        </div>
+      </div>
+
+      <div class="section-label" id="bolaoIncludedLabel">Pacotes Incluídos no Cálculo (0)</div>
+      <div class="card" id="bolaoIncludedList"></div>
+    </section>
+  </div>
+
+  <!-- Barra Inferior na ordem: Jogos, Volante, Filtros, Salvos, Bolão / R$ -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" id="nav-jogos" onclick="switchTab('jogos')">
+        <span class="nav-badge">🎱</span>
+        <span>Jogos</span>
+      </button>
+      <button class="nav-item" id="nav-volante" onclick="switchTab('volante')">
+        <span class="nav-badge">▦</span>
+        <span id="navVolanteLabel">Volante</span>
+      </button>
+      <button class="nav-item" id="nav-filtros" onclick="switchTab('filtros')">
+        <span class="nav-badge">⚙</span>
+        <span>Filtros</span>
+      </button>
+      <button class="nav-item" id="nav-salvos" onclick="switchTab('salvos')">
+        <span class="nav-badge">★</span>
+        <span id="navSalvosLabel">Salvos</span>
+      </button>
+      <button class="nav-item" id="nav-bolao" onclick="switchTab('bolao')">
+        <span class="nav-badge">👥</span>
+        <span>Bolão / R$</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Confirmação Novo Sorteio -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-sheet">
+      <h2 id="modalTitle">Substituir jogos atuais?</h2>
+      <p id="modalDesc">
+        Você já possui jogos gerados para esta loteria. Sortear novamente vai substituir apenas esses jogos.
+      </p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeConfirmModal()">Cancelar</button>
+        <button class="modal-btn confirm" onclick="confirmNewDraw()">Sortear Novos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmação Descartar Jogos -->
+  <div class="modal-backdrop" id="discardModal">
+    <div class="modal-sheet">
+      <h2 id="discardModalTitle">Descartar todos os jogos?</h2>
+      <p id="discardModalDesc">
+        Todos os jogos gerados na sessão atual serão apagados e o volante será zerado. Deseja continuar?
+      </p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeDiscardModal()">Cancelar</button>
+        <button class="modal-btn danger" onclick="confirmDiscardGames()">Sim, Descartar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Salvar Sessão de Jogos -->
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal-sheet">
+      <h2>Salvar Jogos</h2>
+      <p>Dê um nome para identificar este pacote na aba Salvos (ex.: Bolão da Firma, Fechamento Sábado):</p>
+      <input type="text" class="modal-text-input" id="inpSaveTitle" placeholder="Ex.: Mega-Sena (10 jogos) • 16/12 07:48" />
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeSaveModal()">Cancelar</button>
+        <button class="modal-btn confirm" onclick="confirmSaveBatch()">Salvar Agora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Excluir Card Salvo -->
+  <div class="modal-backdrop" id="deleteSavedModal">
+    <div class="modal-sheet">
+      <h2>Excluir pacote salvo?</h2>
+      <p id="deleteSavedDesc">Tem certeza que deseja remover este pacote de jogos salvos?</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeDeleteSavedModal()">Cancelar</button>
+        <button class="modal-btn danger" onclick="confirmDeleteSavedBatch()">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "lotoponto_win_v9";
+
+    const CONFIG = {
+      mega: {
+        name: "Mega-Sena",
+        lowerName: "mega-sena",
+        themeColor: "#209869",
+        totalNumbers: 60,
+        baseCount: 6,
+        minPick: 6,
+        maxPick: 20,
+        defaultPrice: 6.00,
+        closureGames: 10,
+        sliderMin: 40,
+        sliderMax: 330,
+        defaultMin: 140,
+        defaultMax: 225,
+      },
+      quina: {
+        name: "Quina",
+        lowerName: "quina",
+        themeColor: "#260085",
+        totalNumbers: 80,
+        baseCount: 5,
+        minPick: 5,
+        maxPick: 15,
+        defaultPrice: 3.00,
+        closureGames: 16,
+        sliderMin: 40,
+        sliderMax: 370,
+        defaultMin: 145,
+        defaultMax: 260,
+      }
+    };
+
+    let currentMode = "mega";
+    let activeTabName = "jogos";
+    let HISTORY_META = { mega: null, quina: null };
+    let pendingDeleteBatchId = null;
+    let expandedSavedIds = new Set();
+    let switchTabAfterConfirm = false;
+
+    const DEFAULT_STATE = {
+      darkMode: false,
+      currentMode: "mega",
+      savedBatches: [],
+      globalBolao: {
+        priceMega: 6.00,
+        priceQuina: 3.00,
+        shares: 1,
+        officialFee: false
+      },
+      mega: {
+        games: [],
+        purities: [],
+        revealed: [],
+        activeVolanteIdx: 0,
+        volanteShowAll: false,
+        appliedFilterSnapshot: null,
+        filters: {
+          pickCount: 6,
+          closure: true,
+          numGames: 10,
+          unique: true,
+          structure: true,
+          sumEnabled: true,
+          minSum: 140,
+          maxSum: 225,
+          parityEnabled: true,
+          allowedParities: [2, 3, 4]
+        }
+      },
+      quina: {
+        games: [],
+        purities: [],
+        revealed: [],
+        activeVolanteIdx: 0,
+        volanteShowAll: false,
+        appliedFilterSnapshot: null,
+        filters: {
+          pickCount: 5,
+          closure: true,
+          numGames: 16,
+          unique: true,
+          structure: true,
+          sumEnabled: true,
+          minSum: 145,
+          maxSum: 260,
+          parityEnabled: true,
+          allowedParities: [1, 2, 3, 4]
+        }
+      }
+    };
+
+    let STATE = loadPersistedState();
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          savedBatches: Array.isArray(parsed.savedBatches) ? parsed.savedBatches : [],
+          globalBolao: { ...DEFAULT_STATE.globalBolao, ...(parsed.globalBolao || {}) },
+          mega: {
+            ...DEFAULT_STATE.mega,
+            ...parsed.mega,
+            filters: { ...DEFAULT_STATE.mega.filters, ...(parsed.mega?.filters || {}) }
+          },
+          quina: {
+            ...DEFAULT_STATE.quina,
+            ...parsed.quina,
+            filters: { ...DEFAULT_STATE.quina.filters, ...(parsed.quina?.filters || {}) }
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function persistState() {
+      try {
+        STATE.currentMode = currentMode;
+        STATE.darkMode = document.body.classList.contains("dark");
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+      } catch (e) {}
+    }
+
+    function getFilterSignature(f) {
+      return JSON.stringify({
+        pickCount: f.pickCount,
+        closure: f.closure,
+        numGames: f.numGames,
+        unique: f.unique,
+        structure: f.structure,
+        sumEnabled: f.sumEnabled,
+        minSum: f.minSum,
+        maxSum: f.maxSum,
+        parityEnabled: f.parityEnabled,
+        allowedParities: [...(f.allowedParities || [])].sort((a, b) => a - b)
+      });
+    }
+
+    function checkFiltersDirty() {
+      const st = STATE[currentMode];
+      const banner = document.getElementById("filterDirtyBanner");
+      const rulesPill = document.getElementById("rulesPill");
+      const rulesAction = document.getElementById("rulesPillAction");
+
+      if (!st.games.length || !st.appliedFilterSnapshot) {
+        banner.classList.remove("visible");
+        rulesPill.classList.remove("dirty");
+        rulesAction.textContent = "Ajustar ▸";
+        return false;
+      }
+
+      const currentSig = getFilterSignature(st.filters);
+      const isDirty = currentSig !== st.appliedFilterSnapshot;
+      banner.classList.toggle("visible", isDirty);
+      rulesPill.classList.toggle("dirty", isDirty);
+      rulesAction.textContent = isDirty ? "Pendente novo sorteio ▸" : "Ajustar ▸";
+      return isDirty;
+    }
+
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      if (r === 0 || r === n) return 1;
+      r = Math.min(r, n - r);
+      let res = 1;
+      for (let i = 1; i <= r; i++) {
+        res = (res * (n - i + 1)) / i;
+      }
+      return Math.round(res);
+    }
+
+    function formatBRL(val) {
+      return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    
+    const DELTA_STORAGE_KEY = "lotoponto_delta_history_v1";
+    const PRIMES_SET = new Set([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79]);
+    const HIST_SETS = { mega: new Set(), quina: new Set() };
+
+    function cryptoRandInt(maxExclusive) {
+      const arr = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+      let v;
+      do { window.crypto.getRandomValues(arr); v = arr[0]; } while (v >= limit);
+      return v % maxExclusive;
+    }
+
+    function cryptoShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = cryptoRandInt(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function cryptoSample(totalNums, k) {
+      const pool = Array.from({ length: totalNums }, (_, i) => i + 1);
+      for (let i = 0; i < k; i++) {
+        const j = i + cryptoRandInt(totalNums - i);
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, k).sort((a, b) => a - b);
+    }
+
+    function isMolduraNum(n, total) {
+      const rows = total / 10;
+      const r = Math.floor((n - 1) / 10);
+      const c = (n - 1) % 10;
+      return r === 0 || r === rows - 1 || c === 0 || c === 9;
+    }
+
+    function gameKey(arr) {
+      return arr.map(x => String(x).padStart(2, "0")).join("-");
+    }
+
+    function loadDeltaCache() {
+      try {
+        return JSON.parse(localStorage.getItem(DELTA_STORAGE_KEY)) || { mega: [], quina: [] };
+      } catch (e) {
+        return { mega: [], quina: [] };
+      }
+    }
+
+    function saveDeltaCache(delta) {
+      try {
+        localStorage.setItem(DELTA_STORAGE_KEY, JSON.stringify(delta));
+      } catch (e) {}
+    }
+
+    function recomputeStatsFromBaseAndDelta() {
+      const base = JSON.parse(JSON.stringify(window.EMBEDDED_HISTORY || { mega: null, quina: null }));
+      const delta = loadDeltaCache();
+
+      for (const m of ["mega", "quina"]) {
+        const meta = base[m];
+        if (!meta) continue;
+        const cfg = CONFIG[m];
+        const extras = (delta[m] || []).filter(item => item.concurso > meta.ultimoConcurso);
+        extras.sort((a, b) => a.concurso - b.concurso);
+
+        for (const item of extras) {
+          const dez = [...item.dezenas].map(Number).sort((a, b) => a - b);
+          if (dez.length !== cfg.baseCount) continue;
+          meta.historicoKeys.push(gameKey(dez));
+          meta.somasList.push(dez.reduce((a, b) => a + b, 0));
+          if (!meta.paresList) meta.paresList = [];
+          meta.paresList.push(dez.filter(n => n % 2 === 0).length);
+          meta.ultimoConcurso = item.concurso;
+          meta.ultimaData = item.data;
+          meta.ultimasDezenas = dez;
+          meta.totalConcursos += 1;
+        }
+
+        // Recalcula media real e histograma de 36 faixas
+        if (meta.somasList && meta.somasList.length > 0) {
+          const totalS = meta.somasList.reduce((a, b) => a + b, 0);
+          meta.meanReal = Number((totalS / meta.somasList.length).toFixed(1));
+
+          const bins = 36;
+          const counts = new Array(bins).fill(0);
+          const span = cfg.sliderMax - cfg.sliderMin;
+          for (const s of meta.somasList) {
+            let idx = Math.floor(((s - cfg.sliderMin) / span) * bins);
+            if (idx < 0) idx = 0;
+            if (idx >= bins) idx = bins - 1;
+            counts[idx]++;
+          }
+          const maxC = Math.max(...counts, 1);
+          meta.histNorm = counts.map(c => Number((c / maxC).toFixed(4)));
+        }
+
+        // Recalcula percentuais de paridade se paresList estiver presente
+        if (meta.paresList && meta.paresList.length > 0) {
+          const tot = meta.paresList.length;
+          const pCounts = new Array(cfg.baseCount + 1).fill(0);
+          for (const p of meta.paresList) {
+            if (p >= 0 && p <= cfg.baseCount) pCounts[p]++;
+          }
+          meta.parities = pCounts.map((cnt, p) => {
+            const imp = cfg.baseCount - p;
+            const pct = ((cnt / tot) * 100).toFixed(1);
+            const defOn = m === "mega" ? [2, 3, 4].includes(p) : [1, 2, 3, 4].includes(p);
+            return { p, label: `${p}P/${imp}I (${pct}%)`, default: defOn };
+          });
+        }
+
+        HIST_SETS[m] = new Set(meta.historicoKeys || []);
+      }
+
+      HISTORY_META = base;
+    }
+
+    async function fetchSingleDrawOnline(mode, concursoNum = null) {
+      const slug = mode === "mega" ? "megasena" : "quina";
+      const officialUrl = concursoNum
+        ? `https://servicebus2.caixa.gov.br/portaldeloterias/api/${slug}/${concursoNum}`
+        : `https://servicebus2.caixa.gov.br/portaldeloterias/api/${slug}`;
+
+      try {
+        const res = await fetch(officialUrl, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const num = parseInt(data.numero, 10);
+          const dez = (data.listaDezenas || []).map(x => parseInt(x, 10));
+          if (num && dez.length) {
+            return { concurso: num, data: data.dataApuracao || "N/D", dezenas: dez };
+          }
+        }
+      } catch (e) {}
+
+      // Fallback para espelho publico com CORS aberto
+      const mirrorUrl = concursoNum
+        ? `https://loteriascaixa-api.herokuapp.com/api/${slug}/${concursoNum}`
+        : `https://loteriascaixa-api.herokuapp.com/api/${slug}/latest`;
+      try {
+        const res2 = await fetch(mirrorUrl, { cache: "no-store" });
+        if (res2.ok) {
+          const data2 = await res2.json();
+          const num2 = parseInt(data2.concurso || data2.numero, 10);
+          const dez2 = (data2.dezenas || data2.listaDezenas || []).map(x => parseInt(x, 10));
+          if (num2 && dez2.length) {
+            return { concurso: num2, data: data2.data || data2.dataApuracao || "N/D", dezenas: dez2 };
+          }
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    async function syncOnlineResults(silent = true) {
+      const toast = document.getElementById("statusToast");
+      if (!silent && toast) toast.textContent = "Buscando novos concursos na API da Caixa...";
+
+      let addedTotal = 0;
+      const delta = loadDeltaCache();
+
+      for (const m of ["mega", "quina"]) {
+        const meta = HISTORY_META[m];
+        if (!meta) continue;
+
+        const latest = await fetchSingleDrawOnline(m, null);
+        if (!latest || latest.concurso <= meta.ultimoConcurso) continue;
+
+        const existingNums = new Set((delta[m] || []).map(x => x.concurso));
+        const start = meta.ultimoConcurso + 1;
+        const end = latest.concurso;
+
+        for (let c = start; c <= end; c++) {
+          if (existingNums.has(c)) continue;
+          const item = (c === end) ? latest : await fetchSingleDrawOnline(m, c);
+          if (item && item.dezenas && item.dezenas.length) {
+            if (!delta[m]) delta[m] = [];
+            delta[m].push(item);
+            existingNums.add(c);
+            addedTotal++;
+          }
+        }
+      }
+
+      if (addedTotal > 0) {
+        saveDeltaCache(delta);
+        recomputeStatsFromBaseAndDelta();
+        setMode(currentMode);
+        if (toast) toast.textContent = `Histórico atualizado (+${addedTotal} ${addedTotal === 1 ? "concurso novo" : "concursos novos"})!`;
+      } else if (!silent && toast) {
+        toast.textContent = "Histórico já está no concurso mais recente!";
+      }
+    }
+
+    async function fetchMetadata() {
+      recomputeStatsFromBaseAndDelta();
+    }
+
+    async function reloadHistoryData() {
+      document.getElementById("lastDrawLine1").textContent = "Consultando resultados oficiais...";
+      await syncOnlineResults(false);
+      setMode(currentMode);
+    }
+
+    function validateBaseCombo(jogo, mode, f, meta) {
+      const totalNums = mode === "mega" ? 60 : 80;
+      const baseCount = mode === "mega" ? 6 : 5;
+
+      if (f.unique && HIST_SETS[mode].has(gameKey(jogo))) return false;
+
+      if (f.sumEnabled) {
+        const s = jogo.reduce((a, b) => a + b, 0);
+        if (s < f.minSum || s > f.maxSum) return false;
+      }
+
+      if (f.parityEnabled) {
+        const p = jogo.filter(n => n % 2 === 0).length;
+        if (!f.allowedParities.includes(p)) return false;
+      }
+
+      if (f.structure) {
+        const m = jogo.filter(n => isMolduraNum(n, totalNums)).length;
+        const pr = jogo.filter(n => PRIMES_SET.has(n)).length;
+        if (m === 0 || m >= baseCount) return false;
+        if (pr > (mode === "mega" ? 3 : 2)) return false;
+        let consec = 0;
+        for (let i = 0; i < baseCount - 1; i++) {
+          if (jogo[i + 1] - jogo[i] === 1) consec++;
+        }
+        if (consec > 1) return false;
+        if (meta && meta.ultimasDezenas) {
+          const ult = new Set(meta.ultimasDezenas);
+          const rep = jogo.filter(n => ult.has(n)).length;
+          if (rep > (mode === "mega" ? 2 : 1)) return false;
+        }
+      }
+      return true;
+    }
+
+    function evalMultiVolante(volante, mode, f, meta) {
+      const baseCount = mode === "mega" ? 6 : 5;
+      const totalComb = nCr(volante.length, baseCount);
+      const samples = [];
+
+      if (totalComb <= 600) {
+        const comb = (start, curr) => {
+          if (curr.length === baseCount) { samples.push([...curr]); return; }
+          for (let i = start; i <= volante.length - (baseCount - curr.length); i++) {
+            curr.push(volante[i]);
+            comb(i + 1, curr);
+            curr.pop();
+          }
+        };
+        comb(0, []);
+      } else {
+        for (let s = 0; s < 500; s++) {
+          const idxs = cryptoSample(volante.length, baseCount);
+          samples.push(idxs.map(idx => volante[idx - 1]));
+        }
+      }
+
+      let okCount = 0;
+      for (const sub of samples) {
+        if (f.unique && HIST_SETS[mode].has(gameKey(sub))) return 0;
+        if (validateBaseCombo(sub, mode, f, meta)) okCount++;
+      }
+      return (okCount / samples.length) * 100;
+    }
+
+
+    function updateHeaderContext() {
+      const isGlobalTab = (activeTabName === "salvos" || activeTabName === "bolao");
+      const switcher = document.getElementById("lotteryModeSwitcher");
+      const subTitle = document.getElementById("subTitle");
+
+      if (isGlobalTab) {
+        switcher.style.display = "none";
+        document.body.classList.add("global-tab");
+        document.body.classList.remove("quina");
+        document.getElementById("metaThemeColor").setAttribute("content", "#1e293b");
+        subTitle.textContent = activeTabName === "salvos"
+          ? "pacotes salvos • todas as loterias"
+          : "simulador financeiro • bolão";
+      } else {
+        switcher.style.display = "inline-flex";
+        document.body.classList.remove("global-tab");
+        const cfg = CONFIG[currentMode];
+        document.body.classList.toggle("quina", currentMode === "quina");
+        document.getElementById("metaThemeColor").setAttribute("content", cfg.themeColor);
+        subTitle.textContent = `${cfg.lowerName} • estatística`;
+      }
+    }
+
+    function switchTab(tabName) {
+      activeTabName = tabName;
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      document.getElementById(`view-${tabName}`).classList.add("active");
+      document.getElementById(`nav-${tabName}`).classList.add("active");
+
+      updateHeaderContext();
+
+      if (tabName === "bolao") updateGlobalBolaoSummary();
+      if (tabName === "salvos") renderSavedBatches();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+      persistState();
+    }
+
+    function populatePickCountSelector() {
+      const cfg = CONFIG[currentMode];
+      const f = STATE[currentMode].filters;
+      const sel = document.getElementById("selPickCount");
+      let html = "";
+      for (let k = cfg.minPick; k <= cfg.maxPick; k++) {
+        html += `<option value="${k}" ${f.pickCount === k ? "selected" : ""}>${k} números</option>`;
+      }
+      sel.innerHTML = html;
+      updatePickCostPreview();
+    }
+
+    function onPickCountChange() {
+      const cfg = CONFIG[currentMode];
+      const f = STATE[currentMode].filters;
+      const newPick = parseInt(document.getElementById("selPickCount").value) || cfg.baseCount;
+      f.pickCount = newPick;
+
+      if (newPick > cfg.baseCount) {
+        f.closure = false;
+        if (f.numGames === cfg.closureGames) f.numGames = 3;
+      } else {
+        f.closure = true;
+        f.numGames = cfg.closureGames;
+      }
+
+      document.getElementById("swClosure").checked = f.closure;
+      document.getElementById("numGames").value = f.numGames;
+      document.getElementById("volantePickBadge").textContent = `${newPick} números`;
+
+      updatePickCostPreview();
+      toggleModuleState();
+      saveCurrentFilters();
+    }
+
+    function onQtyInput() {
+      const raw = parseInt(document.getElementById("numGames").value);
+      if (!isNaN(raw)) {
+        const clamped = Math.max(1, Math.min(30, raw));
+        STATE[currentMode].filters.numGames = clamped;
+        updateRulesSummary();
+        checkFiltersDirty();
+        persistState();
+      }
+    }
+
+    function updatePickCostPreview() {
+      const cfg = CONFIG[currentMode];
+      const st = STATE[currentMode];
+      const k = st.filters.pickCount;
+      const combs = nCr(k, cfg.baseCount);
+      const baseP = currentMode === "mega" ? STATE.globalBolao.priceMega : STATE.globalBolao.priceQuina;
+      const unitPrice = combs * (baseP || cfg.defaultPrice);
+      document.getElementById("unitCostLabel").textContent = `${formatBRL(unitPrice)} / volante`;
+      document.getElementById("combCountLabel").textContent = combs === 1
+        ? "1 aposta simples"
+        : `${combs.toLocaleString("pt-BR")} combinações de ${cfg.baseCount}`;
+    }
+
+    function saveCurrentFilters() {
+      const f = STATE[currentMode].filters;
+      f.pickCount = parseInt(document.getElementById("selPickCount").value) || CONFIG[currentMode].baseCount;
+      f.closure = document.getElementById("swClosure").checked;
+      const qtyVal = parseInt(document.getElementById("numGames").value);
+      if (!isNaN(qtyVal)) {
+        f.numGames = Math.max(1, Math.min(30, qtyVal));
+      }
+      f.unique = document.getElementById("swUnique").checked;
+      f.structure = document.getElementById("swStructure").checked;
+      f.sumEnabled = document.getElementById("swSum").checked;
+      f.minSum = parseInt(document.getElementById("rngMinSum").value);
+      f.maxSum = parseInt(document.getElementById("rngMaxSum").value);
+      f.parityEnabled = document.getElementById("swParity").checked;
+      updateRulesSummary();
+      checkFiltersDirty();
+      persistState();
+    }
+
+    function updateRulesSummary() {
+      const cfg = CONFIG[currentMode];
+      const f = STATE[currentMode].filters;
+      const isSimple = f.pickCount === cfg.baseCount;
+      const part1 = (f.closure && isSimple)
+        ? "Fechamento 100%"
+        : `${f.numGames} ${f.numGames === 1 ? "volante" : "volantes"} (${f.pickCount} dezenas)`;
+      const part2 = f.sumEnabled ? `Soma ${f.minSum}–${f.maxSum}` : "Soma Livre";
+      document.getElementById("rulesSummaryText").textContent = `${part1} • ${part2}`;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const cfg = CONFIG[mode];
+      const st = STATE[mode];
+      const f = st.filters;
+      const meta = HISTORY_META[mode];
+
+      document.getElementById("tabMega").classList.toggle("active", mode === "mega");
+      document.getElementById("tabQuina").classList.toggle("active", mode === "quina");
+
+      updateHeaderContext();
+
+      document.getElementById("btnDrawPrimary").textContent = `SORTEAR ${cfg.name.toUpperCase()}`;
+      document.getElementById("gamesSectionLabel").textContent = `Jogos Gerados • ${cfg.name}`;
+      document.getElementById("volantePickBadge").textContent = `${f.pickCount} números`;
+      document.getElementById("descFechamento").textContent = `Cobre todas as ${cfg.totalNumbers} dezenas em ${cfg.closureGames} jogos simples`;
+
+      if (meta && meta.ok) {
+        const dezFmt = meta.ultimasDezenas.map(n => String(n).padStart(2, '0')).join(" - ");
+        document.getElementById("lastDrawLine1").textContent = `Último: Concurso ${meta.ultimoConcurso} (${meta.ultimaData})`;
+        document.getElementById("lastDrawLine2").textContent = `→ [${dezFmt}]`;
+        document.getElementById("sumAvgLabel").textContent = `Média histórica: ${meta.meanReal}`;
+      } else {
+        document.getElementById("lastDrawLine1").textContent = meta?.erro || "Histórico indisponível";
+        document.getElementById("lastDrawLine2").textContent = "Toque em ↻ para tentar carregar novamente";
+      }
+
+      populatePickCountSelector();
+
+      document.getElementById("swClosure").checked = f.closure;
+      document.getElementById("numGames").value = f.numGames;
+      document.getElementById("swUnique").checked = f.unique;
+      document.getElementById("swStructure").checked = f.structure;
+      document.getElementById("swSum").checked = f.sumEnabled;
+      document.getElementById("swParity").checked = f.parityEnabled;
+
+      const rMin = document.getElementById("rngMinSum");
+      const rMax = document.getElementById("rngMaxSum");
+      rMin.min = cfg.sliderMin; rMin.max = cfg.sliderMax; rMin.value = f.minSum;
+      rMax.min = cfg.sliderMin; rMax.max = cfg.sliderMax; rMax.value = f.maxSum;
+
+      renderParityChips();
+      onSliderChange(false);
+      toggleModuleState();
+
+      buildVolante();
+      renderGames();
+      renderVolanteMiniButtons();
+      updateVolante();
+      updateSavedNavBadge();
+      checkFiltersDirty();
+      persistState();
+    }
+
+    function toggleModuleState() {
+      const cfg = CONFIG[currentMode];
+      const f = STATE[currentMode].filters;
+      const isSimple = f.pickCount === cfg.baseCount;
+      const swClosure = document.getElementById("swClosure");
+
+      if (!isSimple) {
+        swClosure.checked = false;
+        swClosure.disabled = true;
+      } else {
+        swClosure.disabled = false;
+      }
+
+      const isClosure = swClosure.checked;
+      document.getElementById("rowQty").style.display = isClosure ? "none" : "flex";
+      document.getElementById("sumModuleBody").classList.toggle("disabled", !document.getElementById("swSum").checked);
+      document.getElementById("parityModuleBody").classList.toggle("disabled", !document.getElementById("swParity").checked);
+      updateRulesSummary();
+      checkFiltersDirty();
+    }
+
+    function resetSuggestedSum() {
+      const cfg = CONFIG[currentMode];
+      document.getElementById("swSum").checked = true;
+      document.getElementById("rngMinSum").value = cfg.defaultMin;
+      document.getElementById("rngMaxSum").value = cfg.defaultMax;
+      saveCurrentFilters();
+      toggleModuleState();
+      onSliderChange(true);
+    }
+
+    function resetSuggestedParity() {
+      const meta = HISTORY_META[currentMode];
+      document.getElementById("swParity").checked = true;
+      if (meta && meta.parities) {
+        STATE[currentMode].filters.allowedParities = meta.parities.filter(x => x.default).map(x => x.p);
+      }
+      saveCurrentFilters();
+      toggleModuleState();
+      renderParityChips();
+    }
+
+    function nudgeSum(bound, delta) {
+      const cfg = CONFIG[currentMode];
+      const rMin = document.getElementById("rngMinSum");
+      const rMax = document.getElementById("rngMaxSum");
+      let minVal = parseInt(rMin.value);
+      let maxVal = parseInt(rMax.value);
+
+      if (bound === "min") {
+        minVal = Math.max(cfg.sliderMin, Math.min(maxVal - 10, minVal + delta));
+        rMin.value = minVal;
+      } else {
+        maxVal = Math.min(cfg.sliderMax, Math.max(minVal + 10, maxVal + delta));
+        rMax.value = maxVal;
+      }
+      onSliderChange(true);
+    }
+
+    function onSliderChange(shouldPersist = true) {
+      const rMin = document.getElementById("rngMinSum");
+      const rMax = document.getElementById("rngMaxSum");
+      let minVal = parseInt(rMin.value);
+      let maxVal = parseInt(rMax.value);
+      if (minVal > maxVal - 10) {
+        minVal = maxVal - 10;
+        rMin.value = minVal;
+      }
+      document.getElementById("lblMinSum").textContent = minVal;
+      document.getElementById("lblMaxSum").textContent = maxVal;
+
+      if (shouldPersist) saveCurrentFilters();
+      const meta = HISTORY_META[currentMode];
+      if (meta && meta.ok && meta.somasList) {
+        const dentro = meta.somasList.filter(s => s >= minVal && s <= maxVal).length;
+        const pct = (dentro / meta.somasList.length) * 100;
+        document.getElementById("coveragePct").textContent = `Cobertura: ${pct.toFixed(1)}% (${dentro}/${meta.somasList.length})`;
+      }
+      drawChart(minVal, maxVal);
+      updateRulesSummary();
+      checkFiltersDirty();
+    }
+
+    function drawChart(minVal, maxVal) {
+      const cfg = CONFIG[currentMode];
+      const meta = HISTORY_META[currentMode];
+      const svg = document.getElementById("sumChart");
+      const W = 360, H = 105;
+      const histNorm = (meta && meta.histNorm) ? meta.histNorm : new Array(36).fill(0.5);
+      const bins = histNorm.length;
+      const step = (cfg.sliderMax - cfg.sliderMin) / bins;
+
+      let barsHtml = "";
+      for (let i = 0; i < bins; i++) {
+        const xVal = cfg.sliderMin + (i + 0.5) * step;
+        const barH = histNorm[i] * 80;
+        const x = (i / bins) * W;
+        const w = (W / bins) - 1.5;
+        const inRange = xVal >= minVal && xVal <= maxVal;
+        const fill = inRange ? "var(--accent)" : "var(--toggle-off)";
+        const opacity = inRange ? "0.88" : "0.45";
+        barsHtml += `<rect x="${x.toFixed(1)}" y="${(H - 14 - barH).toFixed(1)}" width="${w.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="${fill}" opacity="${opacity}" />`;
+      }
+
+      const xMin = ((minVal - cfg.sliderMin) / (cfg.sliderMax - cfg.sliderMin)) * W;
+      const xMax = ((maxVal - cfg.sliderMin) / (cfg.sliderMax - cfg.sliderMin)) * W;
+
+      barsHtml += `
+        <line x1="${xMin}" y1="4" x2="${xMin}" y2="${H - 10}" stroke="#e53935" stroke-width="2" stroke-dasharray="4,3" />
+        <line x1="${xMax}" y1="4" x2="${xMax}" y2="${H - 10}" stroke="#e53935" stroke-width="2" stroke-dasharray="4,3" />
+      `;
+      svg.innerHTML = barsHtml;
+    }
+
+    function renderParityChips() {
+      const meta = HISTORY_META[currentMode];
+      const allowed = new Set(STATE[currentMode].filters.allowedParities);
+      const container = document.getElementById("parityChips");
+      if (!meta || !meta.parities) return;
+
+      container.innerHTML = meta.parities.map(item => `
+        <button class="parity-chip ${allowed.has(item.p) ? 'active' : ''}" onclick="toggleParity(${item.p})">
+          ${item.label}
+        </button>
+      `).join("");
+    }
+
+    function toggleParity(p) {
+      const allowed = new Set(STATE[currentMode].filters.allowedParities);
+      if (allowed.has(p)) {
+        if (allowed.size > 1) allowed.delete(p);
+      } else {
+        allowed.add(p);
+      }
+      STATE[currentMode].filters.allowedParities = Array.from(allowed);
+      checkFiltersDirty();
+      persistState();
+      renderParityChips();
+    }
+
+    function applyDirtyFiltersAndRedraw() {
+      const cfg = CONFIG[currentMode];
+      if (STATE[currentMode].games.length > 0) {
+        switchTabAfterConfirm = true;
+        document.getElementById("modalTitle").textContent = `Substituir jogos da ${cfg.name}?`;
+        document.getElementById("modalDesc").textContent = `Para aplicar os novos filtros, os jogos atuais da ${cfg.name} serão descartados e um novo sorteio será realizado (pacotes guardados na aba Salvos continuam intactos).`;
+        document.getElementById("confirmModal").classList.add("open");
+      } else {
+        switchTab("jogos");
+        runDraw();
+      }
+    }
+
+    function requestDraw() {
+      const cfg = CONFIG[currentMode];
+      if (STATE[currentMode].games.length > 0) {
+        switchTabAfterConfirm = false;
+        document.getElementById("modalTitle").textContent = `Substituir jogos da ${cfg.name}?`;
+        document.getElementById("modalDesc").textContent = `Você já possui jogos gerados na ${cfg.name}. Sortear novamente vai substituir apenas esses jogos (pacotes já guardados na aba Salvos continuam intactos).`;
+        document.getElementById("confirmModal").classList.add("open");
+      } else {
+        runDraw();
+      }
+    }
+
+    function closeConfirmModal() {
+      switchTabAfterConfirm = false;
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    function confirmNewDraw() {
+      const shouldSwitch = switchTabAfterConfirm;
+      closeConfirmModal();
+      if (shouldSwitch) switchTab("jogos");
+      runDraw();
+    }
+
+    function requestDiscard() {
+      const cfg = CONFIG[currentMode];
+      if (!STATE[currentMode].games.length) return;
+      document.getElementById("discardModalTitle").textContent = `Descartar jogos da ${cfg.name}?`;
+      document.getElementById("discardModalDesc").textContent = `Todos os jogos gerados na sessão atual da ${cfg.name} serão apagados e o volante será zerado. Deseja continuar?`;
+      document.getElementById("discardModal").classList.add("open");
+    }
+
+    function closeDiscardModal() {
+      document.getElementById("discardModal").classList.remove("open");
+    }
+
+    function confirmDiscardGames() {
+      closeDiscardModal();
+      const st = STATE[currentMode];
+      st.games = [];
+      st.purities = [];
+      st.revealed = [];
+      st.activeVolanteIdx = 0;
+      st.appliedFilterSnapshot = null;
+      persistState();
+
+      renderGames();
+      renderVolanteMiniButtons();
+      updateVolante();
+      checkFiltersDirty();
+      document.getElementById("statusToast").textContent = "Jogos descartados. Pronto para um novo sorteio.";
+    }
+
+    async function runDraw() {
+      saveCurrentFilters();
+      const cfg = CONFIG[currentMode];
+      const st = STATE[currentMode];
+      const f = st.filters;
+      const meta = HISTORY_META[currentMode];
+      const btn = document.getElementById("btnDrawPrimary");
+      btn.disabled = true;
+      btn.textContent = "SORTEANDO NA URNA...";
+
+      await new Promise(r => setTimeout(r, 30));
+
+      try {
+        const totalNums = cfg.totalNumbers;
+        const baseCount = cfg.baseCount;
+        const pickCount = Math.max(baseCount, Math.min(cfg.maxPick, f.pickCount));
+        const isSimple = pickCount === baseCount;
+        const isClosure = Boolean(f.closure) && isSimple;
+        const targetGames = isClosure ? cfg.closureGames : Math.max(1, Math.min(30, f.numGames || 10));
+
+        let games = null;
+        let purities = [];
+
+        if (isSimple) {
+          if (isClosure) {
+            for (let restart = 0; restart < 350; restart++) {
+              const urna = cryptoShuffle(Array.from({ length: totalNums }, (_, i) => i + 1));
+              const blocos = [];
+              for (let g = 0; g < cfg.closureGames; g++) {
+                blocos.push(urna.slice(g * baseCount, (g + 1) * baseCount).sort((a, b) => a - b));
+              }
+              for (let step = 0; step < 2200; step++) {
+                const invalidos = [];
+                for (let i = 0; i < blocos.length; i++) {
+                  if (!validateBaseCombo(blocos[i], currentMode, f, meta)) invalidos.push(i);
+                }
+                if (invalidos.length === 0) {
+                  games = blocos;
+                  purities = new Array(blocos.length).fill(100);
+                  break;
+                }
+                const iBad = invalidos[cryptoRandInt(invalidos.length)];
+                const iOther = cryptoRandInt(cfg.closureGames);
+                if (iOther === iBad) continue;
+                const posA = cryptoRandInt(baseCount);
+                const posB = cryptoRandInt(baseCount);
+                const novoBad = [...blocos[iBad]];
+                const novoOther = [...blocos[iOther]];
+                [novoBad[posA], novoOther[posB]] = [novoOther[posB], novoBad[posA]];
+                novoBad.sort((a, b) => a - b);
+                novoOther.sort((a, b) => a - b);
+                const otherWasValid = validateBaseCombo(blocos[iOther], currentMode, f, meta);
+                const otherNowValid = validateBaseCombo(novoOther, currentMode, f, meta);
+                if (!otherWasValid || otherNowValid) {
+                  blocos[iBad] = novoBad;
+                  blocos[iOther] = novoOther;
+                }
+              }
+              if (games) break;
+            }
+          } else {
+            for (let attempt = 0; attempt < 350; attempt++) {
+              const candList = [];
+              const seen = new Set();
+              for (let g = 0; g < targetGames; g++) {
+                let found = false;
+                for (let t = 0; t < 750; t++) {
+                  const cand = cryptoSample(totalNums, baseCount);
+                  const k = gameKey(cand);
+                  if (!seen.has(k) && validateBaseCombo(cand, currentMode, f, meta)) {
+                    candList.push(cand);
+                    seen.add(k);
+                    found = true;
+                    break;
+                  }
+                }
+                if (!found) break;
+              }
+              if (candList.length === targetGames) {
+                games = candList;
+                purities = new Array(candList.length).fill(100);
+                break;
+              }
+            }
+          }
+
+          if (!games) {
+            document.getElementById("statusToast").textContent = "Filtros muito restritos para fechar todos os jogos. Amplie a soma ou paridade na aba Filtros.";
+            return;
+          }
+        } else {
+          games = [];
+          const seen = new Set();
+          for (let g = 0; g < targetGames; g++) {
+            let bestCand = null;
+            let bestPur = -1;
+            for (let t = 0; t < 220; t++) {
+              const cand = cryptoSample(totalNums, pickCount);
+              const k = gameKey(cand);
+              if (seen.has(k)) continue;
+              const pur = evalMultiVolante(cand, currentMode, f, meta);
+              if (pur > bestPur) { bestPur = pur; bestCand = cand; }
+              if (pur >= 75) break;
+            }
+            if (!bestCand) {
+              document.getElementById("statusToast").textContent = "Não foi possível gerar volantes inéditos com os filtros atuais.";
+              return;
+            }
+            games.push(bestCand);
+            purities.push(Number(bestPur.toFixed(1)));
+            seen.add(gameKey(bestCand));
+          }
+        }
+
+        st.games = games;
+        st.purities = purities;
+        st.revealed = new Array(games.length).fill(false);
+        st.activeVolanteIdx = 0;
+        st.appliedFilterSnapshot = getFilterSignature(st.filters);
+        persistState();
+
+        renderGames();
+        renderVolanteMiniButtons();
+        updateVolante();
+        checkFiltersDirty();
+        document.getElementById("statusToast").textContent = `${games.length} ${games.length === 1 ? "jogo inédito gerado" : "jogos inéditos gerados"}. Use a aba Volante para visualizar seus jogos.`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = `SORTEAR ${cfg.name.toUpperCase()}`;
+      }
+    }
+
+    function renderGames() {
+      const cfg = CONFIG[currentMode];
+      const st = STATE[currentMode];
+      const card = document.getElementById("gamesCard");
+      const actionsBar = document.getElementById("gamesHeaderActions");
+
+      if (!st.games.length) {
+        actionsBar.style.display = "none";
+        card.innerHTML = `
+          <p style="color: var(--text-secondary); font-size: 14px; text-align: center; padding: 28px 0;">
+            Toque em <strong>Sortear ${cfg.name}</strong> para gerar as combinações.
+          </p>`;
+        return;
+      }
+
+      actionsBar.style.display = "flex";
+
+      card.innerHTML = st.games.map((game, idx) => {
+        const sum = game.reduce((a, b) => a + b, 0);
+        const p = game.filter(n => n % 2 === 0).length;
+        const i = game.length - p;
+        const isMulti = game.length > cfg.baseCount;
+        const purity = st.purities[idx] ?? 100;
+
+        const ballsHtml = game.map(n => `
+          <span class="ball">${String(n).padStart(2, '0')}</span>
+        `).join("");
+
+        const statsHtml = isMulti
+          ? `Pureza: ${purity}% • ${p}P/${i}I`
+          : `Soma: ${sum} • ${p}P/${i}I`;
+
+        return `
+          <div class="game-row">
+            <div class="game-left">
+              <div class="game-top-meta">
+                <span class="game-idx">Jogo ${String(idx + 1).padStart(2, '0')}</span>
+                <span class="game-stats">${statsHtml}</span>
+              </div>
+              <div class="balls-wrap">${ballsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ============================================================
+       SISTEMA DE JOGOS SALVOS + SWITCH PARA SOMAR NO BOLÃO / R$
+       ============================================================ */
+    function openSaveModal() {
+      const cfg = CONFIG[currentMode];
+      const st = STATE[currentMode];
+      if (!st.games.length) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+      const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("inpSaveTitle").value = `${cfg.name} (${st.games.length} ${st.games.length === 1 ? "jogo" : "jogos"}) • ${dateStr} ${timeStr}`;
+      document.getElementById("saveModal").classList.add("open");
+      setTimeout(() => document.getElementById("inpSaveTitle").select(), 60);
+    }
+
+    function closeSaveModal() {
+      document.getElementById("saveModal").classList.remove("open");
+    }
+
+    function confirmSaveBatch() {
+      const cfg = CONFIG[currentMode];
+      const st = STATE[currentMode];
+      if (!st.games.length) return;
+
+      const rawTitle = document.getElementById("inpSaveTitle").value.trim();
+      const title = rawTitle || `${cfg.name} • Pacote Salvo`;
+
+      const batch = {
+        id: "batch_" + Date.now(),
+        mode: currentMode,
+        lotteryName: cfg.name,
+        title: title,
+        createdAt: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        games: JSON.parse(JSON.stringify(st.games)),
+        purities: JSON.parse(JSON.stringify(st.purities)),
+        includeInBolao: true,
+        checkedNumbers: []
+      };
+
+      STATE.savedBatches.unshift(batch);
+      persistState();
+      closeSaveModal();
+      updateSavedNavBadge();
+      updateGlobalBolaoSummary();
+      document.getElementById("statusToast").textContent = `"${title}" guardado na aba Salvos e incluído no Bolão!`;
+    }
+
+    function toggleBatchIncludeBolao(batchId) {
+      const batch = STATE.savedBatches.find(b => b.id === batchId);
+      if (!batch) return;
+      batch.includeInBolao = !(batch.includeInBolao !== false);
+      persistState();
+      updateGlobalBolaoSummary();
+    }
+
+    function calcBatchCost(batch) {
+      const cfg = CONFIG[batch.mode];
+      const unitBase = batch.mode === "mega" ? STATE.globalBolao.priceMega : STATE.globalBolao.priceQuina;
+      let totalCombs = 0;
+      batch.games.forEach(g => {
+        totalCombs += nCr(g.length, cfg.baseCount);
+      });
+      return {
+        combinations: totalCombs,
+        rawCost: totalCombs * unitBase
+      };
+    }
+
+    function updateSavedNavBadge() {
+      const count = STATE.savedBatches.length;
+      document.getElementById("navSalvosLabel").textContent = count > 0 ? `Salvos (${count})` : "Salvos";
+    }
+
+    function toggleSavedExpand(batchId) {
+      if (expandedSavedIds.has(batchId)) {
+        expandedSavedIds.delete(batchId);
+      } else {
+        expandedSavedIds.add(batchId);
+      }
+      renderSavedBatches();
+    }
+
+    function loadBatchIntoVolante(batchId) {
+      const batch = STATE.savedBatches.find(b => b.id === batchId);
+      if (!batch) return;
+
+      currentMode = batch.mode;
+      const st = STATE[currentMode];
+      st.games = JSON.parse(JSON.stringify(batch.games));
+      st.purities = JSON.parse(JSON.stringify(batch.purities || []));
+      st.revealed = new Array(st.games.length).fill(false);
+      st.activeVolanteIdx = 0;
+      st.filters.pickCount = st.games[0]?.length || CONFIG[currentMode].baseCount;
+      st.appliedFilterSnapshot = getFilterSignature(st.filters);
+
+      persistState();
+      setMode(currentMode);
+      switchTab("volante");
+      document.getElementById("statusToast").textContent = `Pacote "${batch.title}" carregado no Volante!`;
+    }
+
+    function copyBatchToClipboard(batchId, btnEl) {
+      const batch = STATE.savedBatches.find(b => b.id === batchId);
+      if (!batch) return;
+
+      const costInfo = calcBatchCost(batch);
+      const lines = [
+        `🎱 *${batch.title}* (${batch.lotteryName})`,
+        `📅 Gerado em ${batch.createdAt}`,
+        ""
+      ];
+      batch.games.forEach((g, i) => {
+        const nums = g.map(n => String(n).padStart(2, "0")).join(" - ");
+        lines.push(`Jogo ${String(i + 1).padStart(2, "0")}: ${nums}`);
+      });
+      lines.push("");
+      lines.push(`💰 Estimativa do pacote: ${formatBRL(costInfo.rawCost)}`);
+      lines.push(`_Gerado via LotoPonto_`);
+
+      navigator.clipboard?.writeText(lines.join("\n"));
+      const oldText = btnEl.textContent;
+      btnEl.textContent = "✓ Copiado!";
+      setTimeout(() => { btnEl.textContent = oldText; }, 1800);
+    }
+
+    function toggleBatchChecker(batchId) {
+      expandedSavedIds.add(batchId);
+      renderSavedBatches();
+      const el = document.getElementById(`checker-${batchId}`);
+      if (el) el.classList.toggle("open");
+    }
+
+    function applyBatchCheck(batchId) {
+      const batch = STATE.savedBatches.find(b => b.id === batchId);
+      const inp = document.getElementById(`chk-input-${batchId}`);
+      if (!batch || !inp) return;
+
+      const nums = (inp.value.match(/\d+/g) || [])
+        .map(x => parseInt(x, 10))
+        .filter(n => n >= 1 && n <= 80);
+
+      batch.checkedNumbers = Array.from(new Set(nums));
+      expandedSavedIds.add(batchId);
+      persistState();
+      renderSavedBatches();
+      const box = document.getElementById(`checker-${batchId}`);
+      if (box) box.classList.add("open");
+    }
+
+    function requestDeleteSavedBatch(batchId) {
+      const batch = STATE.savedBatches.find(b => b.id === batchId);
+      if (!batch) return;
+      pendingDeleteBatchId = batchId;
+      document.getElementById("deleteSavedDesc").textContent = `Tem certeza que deseja excluir o pacote "${batch.title}"?`;
+      document.getElementById("deleteSavedModal").classList.add("open");
+    }
+
+    function closeDeleteSavedModal() {
+      pendingDeleteBatchId = null;
+      document.getElementById("deleteSavedModal").classList.remove("open");
+    }
+
+    function confirmDeleteSavedBatch() {
+      if (pendingDeleteBatchId) {
+        expandedSavedIds.delete(pendingDeleteBatchId);
+        STATE.savedBatches = STATE.savedBatches.filter(b => b.id !== pendingDeleteBatchId);
+        persistState();
+        updateSavedNavBadge();
+        renderSavedBatches();
+        updateGlobalBolaoSummary();
+      }
+      closeDeleteSavedModal();
+    }
+
+    function renderSavedBatches() {
+      const container = document.getElementById("savedListContainer");
+      updateSavedNavBadge();
+
+      if (!STATE.savedBatches.length) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; padding: 34px 20px;">
+            <p style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">Nenhum pacote salvo ainda</p>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.45;">
+              Gere seus jogos na aba <strong>Jogos</strong> e toque em <strong>★ Salvar Jogos</strong> para guardar aqui, escolher quais entram no <strong>Bolão / R$</strong> e conferir acertos.
+            </p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = STATE.savedBatches.map(batch => {
+        const isQuina = batch.mode === "quina";
+        const isExpanded = expandedSavedIds.has(batch.id);
+        const isIncluded = batch.includeInBolao !== false;
+        const costInfo = calcBatchCost(batch);
+        const hitSet = new Set(batch.checkedNumbers || []);
+        const chkText = (batch.checkedNumbers || []).map(n => String(n).padStart(2, "0")).join(" ");
+
+        const gamesHtml = batch.games.map((g, idx) => {
+          const hits = g.filter(n => hitSet.has(n)).length;
+          const balls = g.map(n => `
+            <span class="ball small-ball ${hitSet.has(n) ? 'hit-ball' : ''}">${String(n).padStart(2, "0")}</span>
+          `).join("");
+
+          const hitBadge = hitSet.size > 0
+            ? `<span style="font-size: 11px; font-weight: 700; color: ${hits >= 4 ? '#f59e0b' : 'var(--text-secondary)'};">${hits} ${hits === 1 ? 'acerto' : 'acertos'}</span>`
+            : "";
+
+          return `
+            <div class="saved-game-line">
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span style="font-size: 11px; font-weight: 700; color: var(--text-secondary); width: 44px;">Jogo ${String(idx + 1).padStart(2, "0")}</span>
+                <div class="balls-wrap">${balls}</div>
+              </div>
+              ${hitBadge}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="saved-card ${isQuina ? 'quina-card' : ''}">
+            <div class="saved-card-header">
+              <div>
+                <span class="saved-badge">${batch.lotteryName}</span>
+                <div class="saved-title-row">
+                  <h3>${batch.title}</h3>
+                </div>
+                <div class="saved-meta-line">
+                  Salvo em ${batch.createdAt} • ${batch.games.length} ${batch.games.length === 1 ? 'volante' : 'volantes'} • ${formatBRL(costInfo.rawCost)}
+                </div>
+              </div>
+              <button class="icon-mini-btn del" onclick="requestDeleteSavedBatch('${batch.id}')" title="Excluir pacote">✕</button>
+            </div>
+
+            <div class="saved-bolao-toggle-row">
+              <div>
+                <span>Somar no Bolão / R$</span>
+                <small>${isIncluded ? 'Incluído no cálculo financeiro' : 'Apenas guardado (não entra na soma)'}</small>
+              </div>
+              <label class="oneui-switch">
+                <input type="checkbox" ${isIncluded ? 'checked' : ''} onchange="toggleBatchIncludeBolao('${batch.id}'); renderSavedBatches();" />
+                <span class="slider-track"></span>
+              </label>
+            </div>
+
+            <div class="saved-actions-row">
+              <button class="saved-pill-btn primary" onclick="toggleSavedExpand('${batch.id}')">
+                ${isExpanded ? '▴ Ocultar Jogos Salvos' : '▾ Exibir Jogos Salvos'}
+              </button>
+              <button class="saved-pill-btn" onclick="loadBatchIntoVolante('${batch.id}')">▦ Abrir no Volante</button>
+              <button class="saved-pill-btn" onclick="toggleBatchChecker('${batch.id}')">🎯 Conferir</button>
+              <button class="saved-pill-btn" onclick="copyBatchToClipboard('${batch.id}', this)">📋 Copiar</button>
+            </div>
+
+            <div class="saved-expand-body ${isExpanded ? 'open' : ''}">
+              <div class="checker-box ${hitSet.size > 0 ? 'open' : ''}" id="checker-${batch.id}">
+                <label>Digite as dezenas sorteadas (separadas por espaço ou vírgula):</label>
+                <div class="checker-input-row">
+                  <input type="text" class="checker-input" id="chk-input-${batch.id}" value="${chkText}" placeholder="Ex.: 05 14 23 38 49 57" />
+                  <button class="saved-pill-btn primary" onclick="applyBatchCheck('${batch.id}')">Conferir</button>
+                </div>
+              </div>
+
+              <div>${gamesHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ============================================================
+       ABA BOLÃO / R$ GLOBAL (SOMA OS PACOTES MARCADOS NOS SALVOS)
+       ============================================================ */
+    function updateGlobalBolaoSummary() {
+      const g = STATE.globalBolao;
+      g.priceMega = Math.max(0.5, parseFloat(document.getElementById("inpPriceMega").value) || 6.00);
+      g.priceQuina = Math.max(0.5, parseFloat(document.getElementById("inpPriceQuina").value) || 3.00);
+      g.shares = Math.max(1, parseInt(document.getElementById("inpShares").value) || 1);
+      g.officialFee = document.getElementById("swOfficialFee").checked;
+
+      updatePickCostPreview();
+
+      const includedBatches = STATE.savedBatches.filter(b => b.includeInBolao !== false);
+      let rawSum = 0;
+
+      const listEl = document.getElementById("bolaoIncludedList");
+      document.getElementById("bolaoIncludedLabel").textContent = `Pacotes Incluídos no Cálculo (${includedBatches.length})`;
+
+      if (!includedBatches.length) {
+        listEl.innerHTML = `
+          <p style="font-size: 13px; color: var(--text-secondary); text-align: center; padding: 14px 0;">
+            Nenhum pacote selecionado. Ative o interruptor <strong>"Somar no Bolão / R$"</strong> nos pacotes desejados na aba <strong>Salvos</strong>.
+          </p>`;
+      } else {
+        listEl.innerHTML = includedBatches.map(b => {
+          const info = calcBatchCost(b);
+          rawSum += info.rawCost;
+          return `
+            <div class="included-batch-item">
+              <div>
+                <span class="lot-dot ${b.mode === 'quina' ? 'quina' : ''}"></span>
+                <strong>${b.title}</strong>
+                <div style="font-size: 11px; color: var(--text-secondary); margin-left: 15px;">
+                  ${b.lotteryName} • ${info.combinations.toLocaleString("pt-BR")} ${info.combinations === 1 ? 'aposta' : 'apostas'}
+                </div>
+              </div>
+              <strong style="color: var(--accent);">${formatBRL(info.rawCost)}</strong>
+            </div>
+          `;
+        }).join("");
+      }
+
+      let finalTotal = rawSum;
+      if (g.officialFee) finalTotal *= 1.35;
+      const perShare = finalTotal / g.shares;
+
+      document.getElementById("bolaoTotalCost").textContent = formatBRL(finalTotal);
+      document.getElementById("bolaoCostPerShare").textContent = formatBRL(perShare);
+      persistState();
+    }
+
+    /* ============================================================
+       ABA VOLANTE: MODO 1 JOGO POR VEZ vs MODO JOGOS SELECIONADOS
+       ============================================================ */
+    function setVolanteDisplayMode(showMulti) {
+      const st = STATE[currentMode];
+      st.volanteShowAll = showMulti;
+      persistState();
+      renderVolanteMiniButtons();
+      updateVolante();
+    }
+
+    function selectVolanteGame(idx) {
+      const st = STATE[currentMode];
+      if (!st.games.length) return;
+
+      if (st.volanteShowAll) {
+        st.revealed[idx] = !st.revealed[idx];
+        if (st.revealed[idx]) st.activeVolanteIdx = idx;
+      } else {
+        if (st.activeVolanteIdx === idx && st.revealed[idx]) {
+          st.revealed[idx] = false;
+        } else {
+          st.activeVolanteIdx = idx;
+          st.revealed[idx] = true;
+        }
+      }
+
+      persistState();
+      renderVolanteMiniButtons();
+      updateVolante();
+    }
+
+    function stepVolanteGame(delta) {
+      const st = STATE[currentMode];
+      if (!st.games.length || st.volanteShowAll) return;
+      const nextIdx = Math.max(0, Math.min(st.games.length - 1, st.activeVolanteIdx + delta));
+      st.activeVolanteIdx = nextIdx;
+      st.revealed[nextIdx] = true;
+      persistState();
+      renderVolanteMiniButtons();
+      updateVolante();
+    }
+
+    function toggleAllVolanteSelection() {
+      const st = STATE[currentMode];
+      if (!st.games.length || !st.volanteShowAll) return;
+      const anyHidden = st.revealed.some(v => !v);
+      st.revealed = st.revealed.map(() => anyHidden);
+      persistState();
+      renderVolanteMiniButtons();
+      updateVolante();
+    }
+
+    function buildVolante() {
+      const cfg = CONFIG[currentMode];
+      const grid = document.getElementById("volanteGrid");
+      grid.innerHTML = Array.from({ length: cfg.totalNumbers }, (_, idx) => {
+        const n = idx + 1;
+        return `<div class="caixa-ball" id="vball-${n}">${String(n).padStart(2, '0')}</div>`;
+      }).join("");
+    }
+
+    function renderVolanteMiniButtons() {
+      const st = STATE[currentMode];
+      const grid = document.getElementById("volanteGamesGrid");
+      const actionsBar = document.getElementById("volanteActionsBar");
+      const btnToggleAll = document.getElementById("btnVolanteToggleAll");
+
+      if (!st.games.length) {
+        actionsBar.style.display = "none";
+        grid.innerHTML = "";
+        return;
+      }
+
+      actionsBar.style.display = "flex";
+
+      if (st.volanteShowAll) {
+        btnToggleAll.style.display = "inline-block";
+        const allMarked = st.revealed.every(Boolean);
+        btnToggleAll.textContent = allMarked ? "Desmarcar Todos" : "Marcar Todos";
+      } else {
+        btnToggleAll.style.display = "none";
+      }
+
+      grid.innerHTML = st.games.map((_, idx) => {
+        let extraClass = "";
+        if (st.volanteShowAll) {
+          if (st.revealed[idx]) extraClass = "active";
+        } else {
+          if (st.activeVolanteIdx === idx && st.revealed[idx]) {
+            extraClass = "current-ring";
+          }
+        }
+        return `
+          <button class="mini-game-btn ${extraClass}" onclick="selectVolanteGame(${idx})">
+            Jogo ${String(idx + 1).padStart(2, '0')}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function updateVolante() {
+      const cfg = CONFIG[currentMode];
+      const st = STATE[currentMode];
+
+      document.getElementById("optSingleMode").classList.toggle("active", !st.volanteShowAll);
+      document.getElementById("optMultiMode").classList.toggle("active", st.volanteShowAll);
+
+      const markedSet = new Set();
+
+      if (st.games.length > 0) {
+        if (st.volanteShowAll) {
+          st.games.forEach((game, idx) => {
+            if (st.revealed[idx]) game.forEach(n => markedSet.add(n));
+          });
+          const selectedCount = st.revealed.filter(Boolean).length;
+          document.getElementById("volanteCounter").textContent = `${markedSet.size} / ${cfg.totalNumbers} dezenas únicas`;
+          document.getElementById("stepperTitle").textContent = "Jogos Selecionados";
+          document.getElementById("stepperStats").textContent = selectedCount > 0
+            ? `${selectedCount} de ${st.games.length} jogos ativos no volante`
+            : "Toque nos jogos abaixo para exibir ou ocultar";
+        } else {
+          const idx = st.activeVolanteIdx;
+          const game = st.games[idx];
+          const isShown = st.revealed[idx];
+          if (isShown && game) {
+            game.forEach(n => markedSet.add(n));
+          }
+          const sum = game ? game.reduce((a, b) => a + b, 0) : 0;
+          const p = game ? game.filter(n => n % 2 === 0).length : 0;
+          const k = game ? game.length : st.filters.pickCount;
+          document.getElementById("volanteCounter").textContent = isShown
+            ? `Jogo ${String(idx + 1).padStart(2, '0')} (${k} bolas)`
+            : `Jogo ${String(idx + 1).padStart(2, '0')} (oculto)`;
+          document.getElementById("stepperTitle").textContent = `Jogo ${String(idx + 1).padStart(2, '0')} de ${String(st.games.length).padStart(2, '0')}`;
+          document.getElementById("stepperStats").textContent = isShown
+            ? `Soma: ${sum} • ${p}P/${k - p}I`
+            : "Toque no botão do jogo para revelar";
+        }
+      } else {
+        document.getElementById("volanteCounter").textContent = "Nenhum sorteio";
+        document.getElementById("stepperTitle").textContent = "Sem jogos";
+        document.getElementById("stepperStats").textContent = "Gere os jogos na aba Jogos";
+      }
+
+      document.getElementById("btnPrevGame").disabled = !st.games.length || st.activeVolanteIdx <= 0 || st.volanteShowAll;
+      document.getElementById("btnNextGame").disabled = !st.games.length || st.activeVolanteIdx >= st.games.length - 1 || st.volanteShowAll;
+
+      for (let n = 1; n <= cfg.totalNumbers; n++) {
+        const el = document.getElementById(`vball-${n}`);
+        if (el) el.classList.toggle("selected", markedSet.has(n));
+      }
+
+      const totalRevealedCount = st.revealed.filter(Boolean).length;
+      document.getElementById("navVolanteLabel").textContent = st.games.length
+        ? `Volante (${totalRevealedCount}/${st.games.length})`
+        : "Volante";
+    }
+
+    (async function init() {
+      if (STATE.darkMode) document.body.classList.add("dark");
+      document.getElementById("inpPriceMega").value = STATE.globalBolao.priceMega.toFixed(2);
+      document.getElementById("inpPriceQuina").value = STATE.globalBolao.priceQuina.toFixed(2);
+      document.getElementById("inpShares").value = STATE.globalBolao.shares;
+      document.getElementById("swOfficialFee").checked = STATE.globalBolao.officialFee;
+
+      await fetchMetadata();
+      setMode(STATE.currentMode || "mega");
+      renderSavedBatches();
+      updateGlobalBolaoSummary();
+      syncOnlineResults(true);
+    })();
+  </script>
+</body>
+</html>
